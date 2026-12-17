@@ -1,0 +1,1 @@
+window.ASTRO_CONFIG={url:"https://zwbhvuydslwwxobovchh.supabase.co",key:"sb_publishable_gi2dOz6RaO_W-6ix-2z-UQ_Rp59JWfU"};
