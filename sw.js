@@ -1,1 +1,42 @@
-const CACHE='astro-studio-shell-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon.svg'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('astro-studio-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin||!new URL(e.request.url).pathname.startsWith(new URL(self.registration.scope).pathname))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(async()=>await caches.match(e.request)||(e.request.mode==='navigate'?await caches.match('./index.html'):Response.error())))});
+const CACHE='astro-studio-shell-v20261219';
+const files=[
+  './','./index.html','./manifest.webmanifest','./icon.svg','./regalo.html',
+  './config.js','./astro-engine.js','./astro-reading.js','./month-art.js',
+  './astro-events.js','./year-guide.js?v=20261219','./license.js?v=20261219',
+  './chart-wheel.js?v=20261219','./account.js?v=20261219','./geo.js'
+];
+const libraries=[
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js',
+  'https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js'
+];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll(files);
+  await Promise.allSettled(libraries.map(url=>cache.add(new Request(url,{mode:'no-cors'}))));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(k=>k.startsWith('astro-studio-shell-')&&k!==CACHE).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const {request}=event;
+  if(request.method!=='GET')return;
+  const url=new URL(request.url);
+  const local=url.origin===self.location.origin&&url.pathname.startsWith(new URL(self.registration.scope).pathname);
+  if(!local&&!libraries.includes(url.href))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    try{
+      const result=await fetch(request);
+      if(result.ok||result.type==='opaque')await cache.put(request,result.clone());
+      return result;
+    }catch{
+      const cached=await cache.match(request,{ignoreSearch:request.mode==='navigate'});
+      if(cached)return cached;
+      if(local&&request.mode==='navigate')return await cache.match('./index.html')||Response.error();
+      return Response.error();
+    }
+  })());
+});
