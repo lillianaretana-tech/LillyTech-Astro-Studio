@@ -1,47 +1,68 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta name="robots" content="noindex">
-  <title>Un regalo de Navidad · LillyTech Astro Studio</title>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#181326;color:#f6e9d8;font:1rem/1.55 system-ui,sans-serif}
-    main{width:min(100%,620px);padding:clamp(22px,6vw,50px);border:1px solid #c5a16a;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#523148,#241b37 75%)}
-    h1{font:normal clamp(2rem,8vw,3.4rem)/1.05 Georgia,serif;margin:.45em 0}
-    header{text-align:center}
-    header p{margin:0;color:#e5c58f;letter-spacing:.13em;font-size:.82rem}
-    .dedication{text-align:center;font:1.2rem/1.5 Georgia,serif}
-    a{color:#26172b;background:#e5c58f;display:block;margin:24px 0;padding:12px;text-align:center;text-decoration:none;border-radius:10px;font-weight:700}
-    li{margin:.55em 0}
-    summary{cursor:pointer;color:#f4d39e}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071525">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="description" content="Un regalo de Navidad de LillyTech Astro Studio. Descubre tu agenda personalizada 2027.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="La magia de un nuevo año · LillyTech Astro Studio">
+<meta property="og:description" content="Una sorpresa de Navidad. Descubre tu agenda personalizada 2027.">
+<meta property="og:locale" content="es_CR">
+<meta property="og:url" content="https://lillianaretana-tech.github.io/LillyTech-Astro-Studio/regalo.html">
+<meta property="og:image" content="https://lillianaretana-tech.github.io/LillyTech-Astro-Studio/gift-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un regalo luminiscente de LillyTech Astro Studio. La magia de un nuevo año.">
+<meta name="twitter:card" content="summary_large_image">
+<title>La magia de un nuevo año · LillyTech Astro Studio</title>
+<link rel="stylesheet" href="regalo.css?v=20261219d">
+<script src="regalo.js?v=20261219d" defer></script>
 </head>
 <body>
-<main>
-  <header><p>LILLYTECH ASTRO STUDIO</p><h1>Tu agenda 2027</h1></header>
-  <p class="dedication">Gracias por tu trabajo, tu compromiso y el apoyo que das a tu equipo cada día. Te regalo un espacio para organizar tus planes, escribir lo que quieras recordar y hacer tiempo para lo que más te importa.</p>
-  <p class="dedication">¡Feliz Navidad!<br>Con cariño, Lilly</p>
-  <a id="open" href="./">Abrir mi regalo</a>
-  <ol>
-    <li>Crea tu cuenta con el correo que recibió la invitación. Si ya tienes una cuenta, ingresa con ella.</li>
-    <li>Si recibes un mensaje de confirmación, abre el correo, confirma tu cuenta y vuelve a abrir esta tarjeta. En Astro Studio, pulsa <strong>Activar mi agenda</strong>.</li>
-    <li>Elige tu colección visual y tu propósito. Si quieres incluir astrología, ingresa tus propios datos de nacimiento.</li>
-  </ol>
-  <details>
-    <summary>Cómo instalarla en el celular</summary>
-    <p><strong>Android.</strong> Abre Astro Studio en Chrome y elige <strong>Instalar mi agenda</strong> o busca <strong>Instalar aplicación</strong> en el menú del navegador.</p>
-    <p><strong>iPhone.</strong> Abre Astro Studio en Safari, toca <strong>Compartir</strong> y selecciona <strong>Añadir a pantalla de inicio</strong>.</p>
-  </details>
+<main class="card" aria-labelledby="giftTitle">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="constellations" aria-hidden="true"></div>
+  <header class="brand">LILLYTECH · ASTRO STUDIO</header>
+  <button type="button" class="sound" id="sound" aria-pressed="false" hidden>♪ Activar música</button>
+  <section class="intro" id="intro">
+    <h1 id="giftTitle">La magia de<br>un nuevo año</h1>
+    <p>Hay un universo de posibilidades esperando por ti.</p>
+    <p>En esta Navidad quiero regalarte algo especial, creado con mucho cariño.</p>
+  </section>
+  <div class="stage">
+    <div class="halo" aria-hidden="true"></div>
+    <div class="sparkles" aria-hidden="true"></div>
+    <button class="present" id="present" type="button" aria-label="Descubre tu regalo" aria-controls="reveal">
+      <span class="gift-body"></span><span class="gift-lid"><span class="bow"></span></span>
+    </button>
+    <div class="agenda" aria-hidden="true">
+      <div class="agenda-cover"><span>LILLYTECH</span><strong>Astro Studio</strong><span>MI AGENDA 2027</span></div>
+    </div>
+  </div>
+  <div id="before">
+    <button type="button" class="cta" id="discover" aria-controls="reveal">✦ Descubre tu regalo ✦</button>
+    <p class="signature">Con mucho cariño, Lili.</p>
+  </div>
+  <section class="reveal" id="reveal" aria-labelledby="revealTitle" hidden>
+    <h2 id="revealTitle" tabindex="-1">¡Tu agenda personalizada 2027!</h2>
+    <p>365 oportunidades para soñar, crecer, agradecer y escribir tu propia historia.</p>
+    <p>Un espacio exclusivamente tuyo para organizar tus días, alcanzar tus metas y descubrir nuevas posibilidades.</p>
+    <p>Que este nuevo año esté lleno de bienestar, prosperidad, alegría y sueños cumplidos.</p>
+    <p class="wish"><strong>¡Feliz Navidad y un maravilloso 2027!</strong></p>
+    <p class="signature">Con mucho cariño, Lili.</p>
+    <a id="activateGift" class="cta" hidden>✦ Activar mi agenda ✦</a>
+    <p id="previewHint" class="hint" hidden>Vista previa de la tarjeta. El enlace individual de cada destinatario habilita la activación.</p>
+    <details id="instructions" hidden>
+      <summary>Cómo activar e instalar la agenda</summary>
+      <p>Entra o regístrate con el correo asociado a la invitación. Si recibes un correo de confirmación, confírmalo y vuelve a abrir esta tarjeta. Completa la activación en Astro Studio.</p>
+      <p>En Android, busca <strong>Instalar aplicación</strong> en Chrome. En iPhone, abre la agenda en Safari y elige <strong>Compartir → Añadir a pantalla de inicio</strong>. Si estás en WhatsApp, puedes abrir la página en tu navegador.</p>
+    </details>
+  </section>
+  <noscript><p>Abre este enlace en un navegador con JavaScript para descubrir y activar tu regalo.</p></noscript>
 </main>
-<script>
-  const code=new URLSearchParams(location.hash.slice(1)).get('activar');
-  if(code&&/^[a-f0-9]{48}$/i.test(code)){
-    const link=document.getElementById('open');
-    link.href='./#activar='+code;
-  }
-</script>
 </body>
 </html>
