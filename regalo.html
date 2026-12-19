@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Un regalo de Navidad · LillyTech Astro Studio</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#181326;color:#f6e9d8;font:1rem/1.55 system-ui,sans-serif}
+    main{width:min(100%,620px);padding:clamp(22px,6vw,50px);border:1px solid #c5a16a;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#523148,#241b37 75%)}
+    h1{font:normal clamp(2rem,8vw,3.4rem)/1.05 Georgia,serif;margin:.45em 0}
+    header{text-align:center}
+    header p{margin:0;color:#e5c58f;letter-spacing:.13em;font-size:.82rem}
+    .dedication{text-align:center;font:1.2rem/1.5 Georgia,serif}
+    a{color:#26172b;background:#e5c58f;display:block;margin:24px 0;padding:12px;text-align:center;text-decoration:none;border-radius:10px;font-weight:700}
+    li{margin:.55em 0}
+    summary{cursor:pointer;color:#f4d39e}
+  </style>
+</head>
+<body>
+<main>
+  <header><p>LILLYTECH ASTRO STUDIO</p><h1>Tu agenda 2027</h1></header>
+  <p class="dedication">Gracias por tu trabajo, tu compromiso y el apoyo que das a tu equipo cada día. Te regalo un espacio para organizar tus planes, escribir lo que quieras recordar y hacer tiempo para lo que más te importa.</p>
+  <p class="dedication">¡Feliz Navidad!<br>Con cariño, Lilly</p>
+  <a id="open" href="./">Abrir mi regalo</a>
+  <ol>
+    <li>Crea tu cuenta con el correo que recibió la invitación. Si ya tienes una cuenta, ingresa con ella.</li>
+    <li>Si recibes un mensaje de confirmación, abre el correo, confirma tu cuenta y vuelve a abrir esta tarjeta. Pulsa <strong>Activar mi agenda</strong>.</li>
+    <li>Elige tu colección visual y tu propósito. Si quieres incluir astrología, ingresa tus propios datos de nacimiento.</li>
+  </ol>
+  <details>
+    <summary>Cómo instalarla en el celular</summary>
+    <p><strong>Android.</strong> Abre Astro Studio en Chrome y elige <strong>Instalar mi agenda</strong> o busca <strong>Instalar aplicación</strong> en el menú del navegador.</p>
+    <p><strong>iPhone.</strong> Abre Astro Studio en Safari, toca <strong>Compartir</strong> y selecciona <strong>Añadir a pantalla de inicio</strong>.</p>
+  </details>
+</main>
+<script>
+  const code=new URLSearchParams(location.hash.slice(1)).get('activar');
+  if(code&&/^[a-f0-9]{48}$/i.test(code)){
+    const link=document.getElementById('open');
+    link.href='./#activar='+code;
+  }
+</script>
+</body>
+</html>
