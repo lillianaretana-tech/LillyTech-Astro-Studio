@@ -1,4 +1,4 @@
-window.YearGuide = (() => {
+globalThis.YearGuide = (() => {
   const areas = [
     ['Amor y relaciones', ['Venus','Luna'], 'Escoge una conversación y pregunta qué necesita la otra persona antes de proponer un acuerdo.'],
     ['Prosperidad y dinero', ['Venus','Júpiter','Saturno'], 'Revisa un gasto recurrente o compara opciones con cifras antes de comprometer recursos.'],
@@ -17,8 +17,9 @@ window.YearGuide = (() => {
   const monthlyFmt = new Intl.DateTimeFormat('es-CR',{day:'numeric',month:'long',timeZone:'UTC'});
   const format = t => (t >= start && t < end ? monthlyFmt : fmt).format(t);
   const slow = new Set(['Júpiter','Saturno','Urano','Neptuno','Plutón']);
+  const transiting = ['Mercurio','Venus','Marte','Júpiter','Saturno','Urano','Neptuno','Plutón'];
   const personal = new Set(['Sol','Luna','Mercurio','Venus','Marte']);
-  const absAngle = (a,b) => Math.abs(((a-b+540)%360)-180);
+  const signedAngle = (a,b) => ((a-b+540)%360)-180;
   const crossing = (a,b,t) => t-step+step*(limit-a)/(b-a);
 
   function generate(profile) {
@@ -34,13 +35,12 @@ window.YearGuide = (() => {
       annual.push({...run,end:last,startClipped:run.start===scanStart,endClipped:clipped});
     }
     for(let t=scanStart;t<=scanEnd;t+=step){
-      for(const planet of AstroEngine.positions(new Date(t))){
-        if(planet.name==='Luna'||planet.name==='Sol') continue;
+      for(const planet of AstroEngine.positions(new Date(t),transiting)){
         for(const n of natal){
-          const distance=absAngle(planet.lon,n.lon);
+          const separation=signedAngle(planet.lon,n.lon);
           for(const [angle,aspect] of aspects){
             const key=[planet.name,n.name,aspect].join('|');
-            const signed=distance-angle;
+            const signed=signedAngle(separation,separation<0?-angle:angle);
             const orb=Math.abs(signed);
             const state=runs.get(key);
             // Keep one previous sample for contacts entering the allowed orb.
@@ -48,7 +48,7 @@ window.YearGuide = (() => {
             if(orb<=limit){
               if(run){
                 if(orb<run.orb){run.orb=orb;run.date=t;}
-                if(signed*state.signed<0){
+                if(signed*state.signed<0&&Math.abs(signed-state.signed)<limit*2){
                   run.orb=0;
                   run.date=t-step+step*Math.abs(state.signed)/(Math.abs(state.signed)+orb);
                 }

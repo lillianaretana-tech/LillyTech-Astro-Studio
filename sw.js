@@ -1,8 +1,8 @@
 const CACHE='astro-studio-shell-v20261219';
 const files=[
   './','./index.html','./manifest.webmanifest','./icon.svg','./regalo.html',
-  './config.js','./astro-engine.js','./astro-reading.js','./month-art.js',
-  './astro-events.js','./year-guide.js?v=20261219','./license.js?v=20261219',
+  './config.js','./astro-engine.js?v=20261219','./astro-reading.js?v=20261219','./month-covers.webp',
+  './astro-events.js?v=20261219','./license.js?v=20261219',
   './chart-wheel.js?v=20261219','./account.js?v=20261219','./geo.js'
 ];
 const libraries=[
