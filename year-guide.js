@@ -114,5 +114,21 @@ globalThis.YearGuide = (() => {
       date:format(h.date),text:h.transit+' en '+h.aspect+' con '+h.natal+' natal'
     }));
   }
-  return {generate,sections,highlights,format};
+  function themes(hits){
+    const relevant=hits.filter(h=>h.date>=start&&h.date<end).sort((a,b)=>rank(b)-rank(a));
+    const selected=[];
+    for(const [title,planets] of areas){
+      const contact=relevant.find(h=>planets.includes(h.natal));
+      if(contact)selected.push({title,contact});
+    }
+    const used=new Set();
+    return selected.sort((a,b)=>rank(b.contact)-rank(a.contact)).filter(({contact})=>{
+      if(used.has(contact))return false;
+      used.add(contact);
+      return true;
+    }).slice(0,3).map(({title,contact})=>({
+      title,period:period(contact),tone:tone(contact.aspect),body:AstroReading.reading(contact).body
+    }));
+  }
+  return {generate,sections,highlights,themes};
 })();

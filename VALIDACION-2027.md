@@ -36,8 +36,9 @@ Para repetir las comparaciones, ejecuta `node tests/astro-reference.cjs | python
 
 - PostgreSQL, con transacción revertida: permisos de la cuenta propietaria, consulta aislada por usuario, escritura rechazada sin licencia, correo vinculado, activación con reintento, revocación y acceso de la cuenta de prueba.
 - Chromium automatizado a 320 px con autenticación y API simuladas: licencia requerida, creación sin astrología, tres campos, cambio de fecha, recuperación tras reconexión, resolución explícita de conflicto, tarjeta, ruedas de carta natal y ambos retornos, capítulos del anuario y carga de la PWA sin red.
+- Deno con API simulada: respuesta autorizada con doce meses y seis áreas, rechazo de solicitudes sin sesión o sin licencia y respuesta al faltar datos de nacimiento. El servicio Edge publicado respondió a la comprobación CORS y rechazó una solicitud sin sesión.
 - La agenda abierta permite escribir durante un corte. Después de cerrar la PWA, hace falta conexión para volver a verificar sesión y licencia. Los borradores se recuperan al volver a entrar en el mismo dispositivo. Borrar datos del navegador elimina los borradores locales que todavía no se hayan sincronizado.
-- Queda pendiente una prueba de entrega con un correo real, desde la confirmación hasta la activación y la sincronización en dos dispositivos físicos, y una prueba de instalación en iOS y Android físicos. La interfaz de pagos se mantiene fuera de esta edición.
+- Queda pendiente una prueba de entrega con un correo real, desde la confirmación hasta la activación y la sincronización en dos dispositivos físicos, y una prueba de instalación en iOS y Android físicos. La interfaz de pagos se mantiene fuera de esta edición. Antes de vender la aplicación, contratar geocodificación comercial o sustituir la API gratuita de [Open-Meteo](https://open-meteo.com/en/terms).
 
 ## Despliegue y recuperación
 

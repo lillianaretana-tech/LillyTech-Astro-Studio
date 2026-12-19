@@ -9,6 +9,7 @@ const runtime = globalThis as typeof globalThis & {
     generate(profile: unknown): { annual: unknown[]; months: unknown[][] };
     sections(hits: unknown[], annual?: boolean): unknown[];
     highlights(hits: unknown[]): unknown[];
+    themes(hits: unknown[]): unknown[];
   };
 };
 runtime.Astronomy = Astronomy;
@@ -50,6 +51,7 @@ Deno.serve(async (request) => {
       annual: runtime.YearGuide.sections(guide.annual, true),
       months: guide.months.map(hits => runtime.YearGuide.sections(hits)),
       dates: runtime.YearGuide.highlights(guide.annual),
+      themes: runtime.YearGuide.themes(guide.annual),
     });
   } catch {
     return json({ error: "No se pudo generar la guía. Revisa tu fecha, hora y zona de nacimiento." }, 422);
