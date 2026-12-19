@@ -1,1 +1,118 @@
-window.YearGuide=(()=>{const areas=[['Amor y relaciones',['Venus','Luna'],'dedica tiempo a escuchar y expresar tus necesidades'],['Prosperidad y dinero',['Venus','Júpiter','Saturno'],'revisa tu presupuesto y evalúa oportunidades con datos reales'],['Trabajo y profesión',['Sol','Marte','Saturno','Mercurio'],'define prioridades y compromisos alcanzables'],['Salud y bienestar',['Luna','Marte'],'reserva tiempo para descanso y hábitos saludables, sin sustituir atención médica'],['Familia y hogar',['Luna','Venus'],'conversa sobre necesidades y responsabilidades compartidas'],['Crecimiento personal',['Júpiter','Urano','Neptuno','Plutón'],'explora un aprendizaje o cambio de perspectiva']];const aspects=[[0,'conjunción'],[60,'sextil'],[90,'cuadratura'],[120,'trígono'],[180,'oposición']];function generate(profile){const natal=AstroEngine.natal(profile),months=Array.from({length:12},()=>[]);for(let m=0;m<12;m++){const best=new Map();for(let d=1;d<=new Date(Date.UTC(2027,m+1,0)).getUTCDate();d++){const date=new Date(Date.UTC(2027,m,d,12));for(const p of AstroEngine.positions(date)){if(['Sol','Luna'].includes(p.name))continue;for(const n of natal){const distance=Math.abs(((p.lon-n.lon+540)%360)-180);for(const [angle,aspect] of aspects){const orb=Math.abs(distance-angle);if(orb>1)continue;const key=p.name+n.name+aspect,day=date.toISOString().slice(0,10),runs=best.get(key)||[],old=runs[runs.length-1];if(old&&Date.parse(day)-Date.parse(old.end)===86400000){old.end=day;if(orb<old.orb){old.orb=orb;old.date=day}}else runs.push({transit:p.name,natal:n.name,aspect,orb,date:day,start:day,end:day});best.set(key,runs)}}}}months[m]=[...best.values()].flat().sort((a,b)=>a.orb-b.orb)}return months}const fmt=d=>new Intl.DateTimeFormat('es',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));function sections(hits,annual=false){return areas.map(([title,planets,action])=>{const candidates=hits.filter(x=>planets.includes(x.natal)).sort((a,b)=>a.orb-b.orb),chosen=[];for(const h of candidates){if(chosen.some(x=>Math.abs(Date.parse(x.date)-Date.parse(h.date))<(annual?21:5)*86400000))continue;chosen.push(h);if(chosen.length===(annual?5:3))break}const tone=h=>['trígono','sextil'].includes(h.aspect)?'Oportunidad de desarrollo': ['cuadratura','oposición'].includes(h.aspect)?'Momento de revisión y equilibrio':'Enfoque y atención';const entries=chosen.sort((a,b)=>a.date.localeCompare(b.date)).map(h=>({tone:tone(h),period:h?(h.start===h.end?'Fecha destacada: '+fmt(h.date):'Del '+fmt(h.start)+' al '+fmt(h.end)+' · Mayor aproximación: '+fmt(h.date)):'Sin fecha destacada en este muestreo',body:h?AstroReading.reading(h).body+' Como práctica, '+action+'.':'Sin un tránsito destacado en este muestreo; '+action+'.',detail:h?h.date+' · '+h.transit+' '+h.aspect+' '+h.natal+' natal · orbe '+h.orb.toFixed(2)+'°':''}));return {title,entries:entries.length?entries:[{period:'Sin fecha destacada en este muestreo',body:action+'.',detail:''}]}})}return {generate,sections}})();
+window.YearGuide = (() => {
+  const areas = [
+    ['Amor y relaciones', ['Venus','Luna'], 'Escoge una conversación y pregunta qué necesita la otra persona antes de proponer un acuerdo.'],
+    ['Prosperidad y dinero', ['Venus','Júpiter','Saturno'], 'Revisa un gasto recurrente o compara opciones con cifras antes de comprometer recursos.'],
+    ['Trabajo y profesión', ['Sol','Marte','Saturno','Mercurio'], 'Escoge una prioridad de trabajo y deja por escrito el siguiente paso y quién puede apoyarte.'],
+    ['Salud y bienestar', ['Luna','Marte'], 'Observa cómo distribuyes tu energía y reserva espacio para una pausa o un hábito que puedas sostener.'],
+    ['Familia y hogar', ['Luna','Venus'], 'Propón un momento para conversar sobre una responsabilidad compartida en casa.'],
+    ['Crecimiento personal', ['Júpiter','Urano','Neptuno','Plutón'], 'Anota qué estás aprendiendo y elige una forma concreta de ponerlo a prueba.']
+  ];
+  const aspects = [[0,'conjunción'],[60,'sextil'],[90,'cuadratura'],[120,'trígono'],[180,'oposición']];
+  const day = 86400000;
+  const step = day / 4;
+  const limit = 1;
+  const start = Date.UTC(2027,0,1);
+  const end = Date.UTC(2028,0,1);
+  const fmt = new Intl.DateTimeFormat('es-CR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  const monthlyFmt = new Intl.DateTimeFormat('es-CR',{day:'numeric',month:'long',timeZone:'UTC'});
+  const format = t => (t >= start && t < end ? monthlyFmt : fmt).format(t);
+  const slow = new Set(['Júpiter','Saturno','Urano','Neptuno','Plutón']);
+  const personal = new Set(['Sol','Luna','Mercurio','Venus','Marte']);
+  const absAngle = (a,b) => Math.abs(((a-b+540)%360)-180);
+  const crossing = (a,b,t) => t-step+step*(limit-a)/(b-a);
+
+  function generate(profile) {
+    const natal = AstroEngine.natal(profile);
+    const runs = new Map();
+    const annual = [];
+    // Samples outside 2027 preserve periods already active on January 1.
+    const scanStart = start-90*day;
+    const scanEnd = end+90*day;
+    function close(key, run, last, clipped=false) {
+      runs.delete(key);
+      if(last<start || run.start>=end) return;
+      annual.push({...run,end:last,startClipped:run.start===scanStart,endClipped:clipped});
+    }
+    for(let t=scanStart;t<=scanEnd;t+=step){
+      for(const planet of AstroEngine.positions(new Date(t))){
+        if(planet.name==='Luna'||planet.name==='Sol') continue;
+        for(const n of natal){
+          const distance=absAngle(planet.lon,n.lon);
+          for(const [angle,aspect] of aspects){
+            const key=[planet.name,n.name,aspect].join('|');
+            const signed=distance-angle;
+            const orb=Math.abs(signed);
+            const state=runs.get(key);
+            // Keep one previous sample for contacts entering the allowed orb.
+            const run=state?.run;
+            if(orb<=limit){
+              if(run){
+                if(orb<run.orb){run.orb=orb;run.date=t;}
+                if(signed*state.signed<0){
+                  run.orb=0;
+                  run.date=t-step+step*Math.abs(state.signed)/(Math.abs(state.signed)+orb);
+                }
+              }else{
+                const entry=state?crossing(Math.abs(state.signed),orb,t):t;
+                runs.set(key,{signed,run:{transit:planet.name,natal:n.name,aspect,start:entry,date:t,orb}});
+                continue;
+              }
+            }else if(run) close(key,run,crossing(Math.abs(state.signed),orb,t));
+            runs.set(key,{signed,run:orb<=limit?run:null});
+          }
+        }
+      }
+    }
+    for(const [key,state] of runs) if(state.run)close(key,state.run,scanEnd,true);
+    return {annual,months:Array.from({length:12},(_,m)=>annual.filter(h=>
+      h.start<Date.UTC(2027,m+1,1)&&h.end>=Date.UTC(2027,m,1)))};
+  }
+
+  function tone(aspect){
+    if(aspect==='trígono'||aspect==='sextil')return 'Oportunidad de desarrollo';
+    if(aspect==='cuadratura'||aspect==='oposición')return 'Período de reflexión';
+    return 'Momento de enfoque';
+  }
+  function rank(h){
+    const duration=Math.min(45,(h.end-h.start)/day);
+    return (slow.has(h.transit)?2.4:1)+(personal.has(h.natal)?1.4:0)
+      +(h.aspect==='sextil'?0:.45)+Math.log1p(duration)*.5+(1-h.orb);
+  }
+  function period(h){
+    const first=format(h.start),last=format(h.end);
+    if(first===last)return first;
+    if(h.startClipped)return 'Activo desde antes del '+first+' hasta el '+last;
+    if(h.endClipped)return 'Desde el '+first+' y continúa después del '+last;
+    return 'Del '+first+' al '+last;
+  }
+  function sections(hits, annual=false){
+    return areas.map(([title,planets,action])=>{
+      const candidates=hits.filter(h=>planets.includes(h.natal)).sort((a,b)=>rank(b)-rank(a));
+      const chosen=[];
+      for(const h of candidates){
+        if(chosen.some(x=>Math.abs(x.date-h.date)<(annual?21:4)*day))continue;
+        chosen.push(h);
+        if(chosen.length===(annual?5:3))break;
+      }
+      const entries=chosen.sort((a,b)=>a.start-b.start).map(h=>({
+        tone:tone(h.aspect),period:period(h),
+        peak:'Mayor aproximación estimada: '+format(h.date),
+        body:AstroReading.reading(h).body+' '+action,
+        detail:h.transit+' en '+h.aspect+' con '+h.natal+' natal'
+      }));
+      return {title,entries:entries.length?entries:[{period:'Sin un tránsito destacado en esta área',body:action}]};
+    });
+  }
+  function highlights(hits){
+    const top=[];
+    for(const hit of [...hits].filter(h=>h.date>=start&&h.date<end).sort((a,b)=>rank(b)-rank(a))){
+      if(top.some(h=>Math.abs(h.date-hit.date)<14*day))continue;
+      top.push(hit);
+      if(top.length>=12)break;
+    }
+    return top.sort((a,b)=>a.date-b.date).map(h=>({
+      date:format(h.date),text:h.transit+' en '+h.aspect+' con '+h.natal+' natal'
+    }));
+  }
+  return {generate,sections,highlights,format};
+})();
