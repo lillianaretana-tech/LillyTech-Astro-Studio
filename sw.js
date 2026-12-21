@@ -1,4 +1,4 @@
-const CACHE='astro-studio-shell-v20261221d';
+const CACHE='astro-studio-shell-v20261221e';
 const files=[
   './','./index.html','./manifest.webmanifest','./icon.svg','./regalo.html','./regalo.css?v=20261219d','./regalo.js?v=20261219d',
   './config.js','./astro-engine.js?v=20261219','./astro-reading.js?v=20261219','./month-covers.webp',
