@@ -302,15 +302,44 @@ function guideForProfile(){
   }
   return yearCache;
 }
-el('yearBtn').onclick=async()=>{if(!row?.birth_data)return;for(const id of ['cover','monthPage','daily','studyPage'])hide(id,true);hide('yearPage',false);const root=el('yearContent');root.textContent='Calculando tu panorama 2027…';const account=user.id,profile=row.birth_data;try{const guide=await guideForProfile();if(user?.id!==account||row?.birth_data!==profile)return;root.replaceChildren();function chapter(title,sections){const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=title;d.append(summary);for(const item of sections){const heading=document.createElement('h4');heading.textContent=item.title;d.append(heading);for(const entry of item.entries){const block=document.createElement('section');block.className='year-period';for(const [tag,value] of [['strong',entry.period],['p',entry.peak],['em',entry.tone],['p',entry.body],['small',entry.detail]]){if(!value)continue;const n=document.createElement(tag);n.textContent=value;block.append(n)}d.append(block)}}root.append(d);return d}if(guide.themes?.length){
+function periodStart(period){
+  const parts=/(\d{1,2}) de ([a-z]+)(?: de(?:l)? (\d{4}))?/i.exec(period||'');
+  if(!parts)return Infinity;
+  const names=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const month=names.indexOf(parts[2].toLowerCase().replace('setiembre','septiembre'));
+  return month<0?Infinity:Date.UTC(Number(parts[3]||2027),month,Number(parts[1]));
+}
+function chronological(entries){
+  return [...entries].sort((a,b)=>periodStart(a.period)-periodStart(b.period));
+}
+el('yearBtn').onclick=async()=>{if(!row?.birth_data)return;for(const id of ['cover','monthPage','daily','studyPage'])hide(id,true);hide('yearPage',false);const root=el('yearContent');root.textContent='Calculando tu panorama 2027…';const account=user.id,profile=row.birth_data;try{const guide=await guideForProfile();if(user?.id!==account||row?.birth_data!==profile)return;root.replaceChildren();function chapter(title,sections){
+  const chapter=document.createElement('details'), summary=document.createElement('summary');
+  summary.textContent=title;
+  chapter.append(summary);
+  const entries=sections.flatMap(group=>group.entries.map(entry=>({...entry,topic:group.title})));
+  for(const entry of chronological(entries)){
+    const block=document.createElement('section');
+    block.className='year-period';
+    for(const [tag,value] of [['strong',entry.period],['h4',entry.topic],['p',entry.peak],['em',entry.tone],['p',entry.body],['small',entry.detail]]){
+      if(!value)continue;
+      const node=document.createElement(tag);
+      node.textContent=value;
+      block.append(node);
+    }
+    chapter.append(block);
+  }
+  root.append(chapter);
+  return chapter;
+}
+if(guide.themes?.length){
 const summary=document.createElement('div');
 const heading=document.createElement('h3');
 heading.textContent='Temas predominantes de 2027';
 summary.append(heading);
-for(const theme of guide.themes){
+for(const theme of chronological(guide.themes)){
   const p=document.createElement('p');
   const title=document.createElement('strong');
-  title.textContent=theme.title+' · '+theme.period;
+  title.textContent=theme.period+' · '+theme.title;
   p.append(title,document.createElement('br'),theme.tone+'. '+theme.body);
   summary.append(p);
 }
