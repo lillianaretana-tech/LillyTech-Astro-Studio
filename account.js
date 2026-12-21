@@ -19,7 +19,8 @@ const general=document.createElement('h3');
 general.textContent='Calendario general en UTC';
 root.append(general);
 for(const x of AstroEvents.annual().filter(x=>Number(x.date.slice(5,7))===month+1)){const p=document.createElement('p');p.textContent=x.date.slice(8,10)+' · '+x.label+' · '+x.date.slice(11,16)+' UTC';root.append(p)}}catch(e){root.textContent='Calendario pendiente: '+e.message}}hide('yearPage',true);hide('yearBtn',!row?.birth_data);hide('studyPage',true);hide('studyBtn',!row?.birth_data);hide('astroDaily',!row?.birth_data);if(row?.birth_data&&view==='day'){try{const a=AstroEngine.daily(row.birth_data,iso());el('astroText').replaceChildren();if(!a.transits.length)el('astroText').textContent='Hoy puedes concentrarte en tus prioridades sin una orientación de tránsito destacada (orbe de 1° al mediodía UTC).';for(const h of a.transits.slice(0,3)){const x=AstroReading.reading(h),p=document.createElement('p'),small=document.createElement('small');p.textContent=x.area+' · '+x.body;small.textContent=x.technical;small.style.letterSpacing='0';p.append(document.createElement('br'),small);el('astroText').append(p)}}catch(e){el('astroText').textContent='Cálculo pendiente: '+e.message}}el('focus').textContent=focus[row?.purpose]||focus.sin_astrologia;if(row && view==='day') showEntry();
-};async function load(){const a=await c.auth.getUser();user=a.data?.user||null;row=null;yearCache=null;yearKey='';dirty=false;licenses.reset();hide('authForm',!!user);hide('logout',!user);hide('setup',true);hide('book',true);for(const id of ['note','activities','gratitude'])el(id).value='';el('name').value='';el('purpose').value='sin_astrologia';el('wantAstro').checked=false;for(const id of ['birthDate','birthTime','birthZone','birthLat','birthLon','returnLat','returnLon','return2026Lat','return2026Lon','birthPlace','returnPlace'])el(id).value='';birthToggle();if(!user)return;try{if(!await licenses.check()){status('');return}}catch(e){status('No se pudo verificar tu licencia. Vuelve a ingresar cuando tengas conexión.');return}const r=await c.from('astro_studio_agendas').select('*').eq('user_id',user.id).maybeSingle();if(r.error){status(r.error.message);return}row=r.data;if(!row){hide('setup',false);return}el('name').value=row.display_name;el('purpose').value=row.purpose||'sin_astrologia';el('wantAstro').checked=!!row.birth_data;for(const [id,key] of [['birthDate','date'],['birthTime','time'],['birthZone','zone'],['birthLat','latitude'],['birthLon','longitude'],['returnLat','return_latitude'],['returnLon','return_longitude'],['return2026Lat','return_2026_latitude'],['return2026Lon','return_2026_longitude'],['birthPlace','place'],['returnPlace','return_place']])el(id).value=row.birth_data?.[key]??'';birthToggle();el('design').selectedIndex=Math.max(0,designs.indexOf(row.design));el('owner').textContent=row.display_name;el('cover').style.background=el('design').value;hide('book',false);render();status('Agenda sincronizada');flushDrafts()}async function auth(signup){if(busy||!el('authForm').reportValidity())return;busy=true;try{const args={email:el('email').value,password:el('password').value};const r=signup?await c.auth.signUp({...args,options:{emailRedirectTo:new URL('./',location.href).href}}):await c.auth.signInWithPassword(args);if(r.error)throw r.error;el('password').value='';await load();if(!r.data.session)status('Confirma tu cuenta desde tu correo y vuelve a ingresar.')}catch(e){status(e.message)}finally{busy=false}}el('authForm').onsubmit=e=>{e.preventDefault();auth(false)};el('signup').onclick=()=>auth(true);el('logout').onclick=async()=>{if(busy||syncing||dirty&&!confirm('¿Salir sin guardar?'))return;const r=await c.auth.signOut();if(r.error){status(r.error.message);return}await load();status('Sesión cerrada')};el('form').onsubmit=async e=>{e.preventDefault();if(!user||busy||syncing)return;busy=true;try{if(el('return2026Lat').disabled===false&&Boolean(el('return2026Lat').value)!==Boolean(el('return2026Lon').value))throw Error('Para el retorno de 2026 ingresa latitud y longitud.');const data={user_id:user.id,display_name:el('name').value.trim(),design:designs[el('design').selectedIndex],purpose:el('purpose').value,birth_data:el('purpose').value!=='sin_astrologia'&&el('wantAstro').checked?{date:el('birthDate').value,time:el('birthTime').value,zone:el('birthZone').value,latitude:Number(el('birthLat').value),longitude:Number(el('birthLon').value),return_latitude:Number(el('returnLat').value),return_longitude:Number(el('returnLon').value),return_2026_latitude:el('return2026Lat').value===''?null:Number(el('return2026Lat').value),return_2026_longitude:el('return2026Lon').value===''?null:Number(el('return2026Lon').value),place:el('birthPlace').value.trim(),return_place:el('returnPlace').value.trim()}:null};const r=row?await c.from('astro_studio_agendas').update(data).eq('user_id',user.id):await c.from('astro_studio_agendas').insert(data);if(r.error)throw r.error;await load()}catch(e){status(e.message)}finally{busy=false}};let autoTimer, syncing=false;
+  renderTasks();
+};async function load(){const a=await c.auth.getUser();user=a.data?.user||null;row=null;yearCache=null;yearKey='';dirty=false;el('pendingPanel').open=false;el('taskText').value='';el('taskStatus').textContent='';renderTasks();licenses.reset();hide('authForm',!!user);hide('logout',!user);hide('setup',true);hide('book',true);for(const id of ['note','activities','gratitude'])el(id).value='';el('name').value='';el('purpose').value='sin_astrologia';el('wantAstro').checked=false;for(const id of ['birthDate','birthTime','birthZone','birthLat','birthLon','returnLat','returnLon','return2026Lat','return2026Lon','birthPlace','returnPlace'])el(id).value='';birthToggle();if(!user)return;try{if(!await licenses.check()){status('');return}}catch(e){status('No se pudo verificar tu licencia. Vuelve a ingresar cuando tengas conexión.');return}const r=await c.from('astro_studio_agendas').select('*').eq('user_id',user.id).maybeSingle();if(r.error){status(r.error.message);return}row=r.data;if(!row){hide('setup',false);return}el('name').value=row.display_name;el('purpose').value=row.purpose||'sin_astrologia';el('wantAstro').checked=!!row.birth_data;for(const [id,key] of [['birthDate','date'],['birthTime','time'],['birthZone','zone'],['birthLat','latitude'],['birthLon','longitude'],['returnLat','return_latitude'],['returnLon','return_longitude'],['return2026Lat','return_2026_latitude'],['return2026Lon','return_2026_longitude'],['birthPlace','place'],['returnPlace','return_place']])el(id).value=row.birth_data?.[key]??'';birthToggle();el('design').selectedIndex=Math.max(0,designs.indexOf(row.design));el('owner').textContent=row.display_name;el('cover').style.background=el('design').value;hide('book',false);render();status('Agenda sincronizada');flushDrafts()}async function auth(signup){if(busy||!el('authForm').reportValidity())return;busy=true;try{const args={email:el('email').value,password:el('password').value};const r=signup?await c.auth.signUp({...args,options:{emailRedirectTo:new URL('./',location.href).href}}):await c.auth.signInWithPassword(args);if(r.error)throw r.error;el('password').value='';await load();if(!r.data.session)status('Confirma tu cuenta desde tu correo y vuelve a ingresar.')}catch(e){status(e.message)}finally{busy=false}}el('authForm').onsubmit=e=>{e.preventDefault();auth(false)};el('signup').onclick=()=>auth(true);el('logout').onclick=async()=>{if(busy||syncing||dirty&&!confirm('¿Salir sin guardar?'))return;const r=await c.auth.signOut();if(r.error){status(r.error.message);return}await load();status('Sesión cerrada')};el('form').onsubmit=async e=>{e.preventDefault();if(!user||busy||syncing)return;busy=true;try{if(el('return2026Lat').disabled===false&&Boolean(el('return2026Lat').value)!==Boolean(el('return2026Lon').value))throw Error('Para el retorno de 2026 ingresa latitud y longitud.');const data={user_id:user.id,display_name:el('name').value.trim(),design:designs[el('design').selectedIndex],purpose:el('purpose').value,birth_data:el('purpose').value!=='sin_astrologia'&&el('wantAstro').checked?{date:el('birthDate').value,time:el('birthTime').value,zone:el('birthZone').value,latitude:Number(el('birthLat').value),longitude:Number(el('birthLon').value),return_latitude:Number(el('returnLat').value),return_longitude:Number(el('returnLon').value),return_2026_latitude:el('return2026Lat').value===''?null:Number(el('return2026Lat').value),return_2026_longitude:el('return2026Lon').value===''?null:Number(el('return2026Lon').value),place:el('birthPlace').value.trim(),return_place:el('returnPlace').value.trim()}:null};const r=row?await c.from('astro_studio_agendas').update(data).eq('user_id',user.id):await c.from('astro_studio_agendas').insert(data);if(r.error)throw r.error;await load()}catch(e){status(e.message)}finally{busy=false}};let autoTimer, syncing=false;
 const fields={notes:'note',activities:'activities',gratitude:'gratitude'};
 const memoryDrafts=new Map();
 const draftKey=date=>'astro-studio-draft:'+user.id+':'+date;
@@ -41,6 +42,93 @@ function writeDraft(date,draft){
     else localStorage.removeItem(key);
     return true;
   }catch{return false;}
+}
+// Keep tasks outside individual day entries so older readers preserve them.
+const taskKey='_tasks';
+const taskDate=new Intl.DateTimeFormat('es-CR',{day:'numeric',month:'long',timeZone:'UTC'});
+function applyTaskChanges(notes, changes){
+  const tasks={...notes?.[taskKey]};
+  for(const [id,change] of Object.entries(changes)){
+    if(change.task) tasks[id]=change.task;
+    else if(tasks[id]) tasks[id]={...tasks[id],done:change.done};
+  }
+  return tasks;
+}
+function renderTasks(){
+  const tasks=row&&user?Object.values(applyTaskChanges(row.notes,readDraft(taskKey)||{})):[];
+  const open=tasks.filter(task=>!task.done);
+  el('pendingSummary').textContent='Pendientes ('+open.length+')';
+  const draw=(id,items)=>{
+    const list=el(id);
+    list.replaceChildren();
+    for(const task of items.sort((a,b)=>a.date.localeCompare(b.date))){
+      const li=document.createElement('li');
+      const label=document.createElement('label');
+      const check=document.createElement('input');
+      check.type='checkbox';
+      check.checked=task.done;
+      check.onchange=()=>queueTask(task.id,{done:check.checked});
+      const description=document.createElement('span');
+      description.textContent=task.text;
+      label.append(check,description);
+      li.append(label);
+      if(id==='pendingTasks'){
+        const date=document.createElement('small');
+        date.textContent=taskDate.format(new Date(task.date+'T00:00:00Z'));
+        li.append(date);
+      }
+      list.append(li);
+    }
+  };
+  draw('pendingTasks',open);
+  draw('dailyTasks',tasks.filter(task=>task.date===iso()));
+  hide('pendingEmpty',open.length>0);
+}
+function queueTask(id,change){
+  if(!row||!user)return;
+  const changes=readDraft(taskKey)||{};
+  const previous=changes[id]?.task;
+  const next={...changes,[id]:previous&&!change.task?{task:{...previous,done:change.done}}:change};
+  const saved=writeDraft(taskKey,next);
+  dirty=dirty||!saved;
+  el('taskStatus').textContent=saved?'Cambio guardado en este dispositivo.':'Cambio en memoria. Mantén abierta la agenda.';
+  renderTasks();
+  scheduleSave();
+}
+el('taskForm').onsubmit=event=>{
+  event.preventDefault();
+  const input=el('taskText'), text=input.value.trim();
+  if(!text||!row||!user)return;
+  const id=crypto.randomUUID();
+  queueTask(id,{task:{id,text,date:iso(),done:false}});
+  input.value='';
+};
+async function saveTasks(){
+  const snapshot=readDraft(taskKey);
+  if(!snapshot||!Object.keys(snapshot).length)return;
+  const account=user.id;
+  for(let attempt=0;attempt<3;attempt++){
+    const fresh=await c.from('astro_studio_agendas').select('notes,updated_at').eq('user_id',account).single();
+    if(fresh.error)throw fresh.error;
+    if(user?.id!==account||!row)return;
+    const result=await updateNotes(account,fresh.data,{
+      ...fresh.data.notes,[taskKey]:applyTaskChanges(fresh.data.notes,snapshot)
+    });
+    if(!result)continue;
+    if(user?.id!==account||!row)return;
+    row.notes=result.notes;
+    const remaining={...readDraft(taskKey)};
+    for(const [id,change] of Object.entries(snapshot)){
+      if(JSON.stringify(remaining[id])===JSON.stringify(change))delete remaining[id];
+    }
+    const unsynced=Object.keys(remaining).length>0;
+    writeDraft(taskKey,unsynced?remaining:null);
+    el('taskStatus').textContent=unsynced?'Sincronizando pendientes…':'Pendientes sincronizados.';
+    renderTasks();
+    if(unsynced)scheduleSave();
+    return;
+  }
+  throw Error('Cambios concurrentes');
 }
 const noteStatus=t=>{el('noteStatus').textContent=t;};
 const draftDates=()=>{
@@ -68,6 +156,15 @@ for(const [field,id] of Object.entries(fields)){
     scheduleSave();
   };
 }
+async function updateNotes(account,fresh,notes){
+  let update=c.from('astro_studio_agendas').update({
+    notes,updated_at:new Date(Math.max(Date.now(),Date.parse(fresh.updated_at||0)+1)).toISOString()
+  }).eq('user_id',account);
+  update=fresh.updated_at?update.eq('updated_at',fresh.updated_at):update.is('updated_at',null);
+  const result=await update.select('notes').maybeSingle();
+  if(result.error)throw result.error;
+  return result.data;
+}
 async function saveEntry(date,resolveConflict=false){
   const snapshot=readDraft(date);
   if(!snapshot)return;
@@ -84,16 +181,10 @@ async function saveEntry(date,resolveConflict=false){
       }
       merged[field]=snapshot.value[field];
     }
-    let update=c.from('astro_studio_agendas').update({
-      notes:{...fresh.data.notes,[date]:merged},
-      updated_at:new Date(Math.max(Date.now(),Date.parse(fresh.data.updated_at||0)+1)).toISOString()
-    }).eq('user_id',account);
-    update=fresh.data.updated_at?update.eq('updated_at',fresh.data.updated_at):update.is('updated_at',null);
-    const result=await update.select('notes').maybeSingle();
-    if(result.error)throw result.error;
-    if(!result.data)continue;
-    if(user?.id!==account)return;
-    row.notes=result.data.notes;
+    const result=await updateNotes(account,fresh.data,{...fresh.data.notes,[date]:merged});
+    if(!result)continue;
+    if(user?.id!==account||!row)return;
+    row.notes=result.notes;
     const latest=readDraft(date);
     if(JSON.stringify(latest)===JSON.stringify(snapshot)){
       writeDraft(date,null);
@@ -115,9 +206,11 @@ async function flushDrafts(resolveDate){
   if(!row||!user||syncing)return;
   syncing=true;
   try{
+    await saveTasks();
     for(const date of draftDates())await saveEntry(date,date===resolveDate);
-    if(!draftDates().length)dirty=false;
+    if(user&&!readDraft(taskKey)&&!draftDates().length)dirty=false;
   }catch{
+    if(user&&readDraft(taskKey))el('taskStatus').textContent='Pendientes guardados en este dispositivo. Se sincronizarán al recuperar la conexión.';
     noteStatus('Sin sincronizar. Tu borrador sigue en este dispositivo; puedes reintentar al recuperar la conexión.');
   }finally{syncing=false;}
 }
